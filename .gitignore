@@ -1,0 +1,31 @@
+# server runtime
+servers/java/world*/
+servers/java/logs/
+servers/java/backups/
+servers/java/cache/
+servers/java/crash-reports/
+servers/java/*.jar
+servers/java/eula.txt
+servers/java/ops.json
+servers/java/whitelist.json
+servers/java/usercache.json
+servers/java/server.properties
+
+servers/bedrock/worlds/
+servers/bedrock/logs/
+servers/bedrock/downloads/
+servers/bedrock/permissions.json
+servers/bedrock/allowlist.json
+
+servers/tunnel/playit.exe
+
+# build
+web/api/bin/
+web/api/obj/
+dist/
+*.db
+
+# tools
+tools/
+
+

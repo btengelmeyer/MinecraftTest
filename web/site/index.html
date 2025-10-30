@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>MC Control</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  </head>
+  <body class="bg-light">
+    <div class="container py-4">
+      <h3 class="mb-3">Minecraft Control</h3>
+      <div class="mb-3">
+        <button class="btn btn-outline-secondary" onclick="backupNow()">Backup now</button>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Java Server</div>
+            <div class="card-body">
+              <div class="d-flex gap-2 mb-2">
+                <button class="btn btn-success" onclick="startSrv('java')">Start</button>
+                <button class="btn btn-danger" onclick="stopSrv('java')">Stop</button>
+              </div>
+              <div class="input-group">
+                <input id="javaCmd" class="form-control" placeholder="say Hello world"/>
+                <button class="btn btn-primary" onclick="sendCmd('java','javaCmd')">Send</button>
+              </div>
+              <pre id="javaOut" class="mt-2 small"></pre>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header">Bedrock Server</div>
+            <div class="card-body">
+              <div class="d-flex gap-2 mb-2">
+                <button class="btn btn-success" onclick="startSrv('bedrock')">Start</button>
+                <button class="btn btn-danger" onclick="stopSrv('bedrock')">Stop</button>
+              </div>
+              <div class="input-group">
+                <input id="bedCmd" class="form-control" placeholder="say Hello world"/>
+                <button class="btn btn-primary" onclick="sendCmd('bedrock','bedCmd')">Send</button>
+              </div>
+              <pre id="bedOut" class="mt-2 small"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="alert alert-info mt-3" id="info"></div>
+    </div>
+    <script>
+      const API = 'http://localhost:5142';
+      async function startSrv(w){ await fetch(`${API}/api/server/${w}/start`,{method:'POST'}); info(`Started ${w}`); }
+      async function stopSrv(w){ await fetch(`${API}/api/server/${w}/stop`,{method:'POST'}); info(`Stopped ${w}`); }
+      async function sendCmd(w, inputId){
+        const cmd=document.getElementById(inputId).value;
+        const res=await fetch(`${API}/api/command/${w}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command:cmd})});
+        const j=await res.json(); document.getElementById(w==='java'?'javaOut':'bedOut').textContent=j.response||'(no output)';
+      }
+      async function status(){
+        const res=await fetch(`${API}/api/status`); const j=await res.json();
+        info(`Java: TCP ${j.Java.Port} (RCON ${j.Java.Rcon}) · Bedrock: UDP ${j.Bedrock.Port} (RCON ${j.Bedrock.Rcon})`);
+      }
+      async function backupNow(){ await fetch(`${API}/api/backup/now`,{method:'POST'}); info('Backup started'); }
+      function info(t){ document.getElementById('info').textContent=t; }
+      status();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+  </html>
+
+
